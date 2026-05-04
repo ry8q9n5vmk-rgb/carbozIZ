@@ -1,0 +1,185 @@
+// CarbonIZ — Prisma şeması
+// ───────────────────────────────────────────────────────────────────────────
+// Üretim ortamı: PostgreSQL  (Neon / Supabase / Railway / AWS RDS, vb.)
+// Geliştirme:    SQLite       (lokal `prisma/dev.db`)
+//
+// Provider değiştirmek için aşağıdaki `datasource db` bloğunda:
+//   • Geliştirme  → provider = "sqlite"
+//   • Üretim      → provider = "postgresql"
+// satırını değiştirin ve uygun DATABASE_URL'yi `.env`'e koyun.
+//
+// PostgreSQL'e ilk geçişte `prisma/migrations` klasöründeki SQLite-spesifik
+// migration'lar uyumsuzdur. Adımlar (production):
+//   1) `prisma/migrations` klasörünü silin (ya da SQLite-only branch'inde tutun)
+//   2) `npm run db:migrate -- --name init`  → fresh PG migration üretir
+//   3) Deploy'da `npm run db:deploy`         → migration'ı uygular
+// ───────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  name        String
+  companyName String
+  role        String   @default("USER") // ADMIN | USER | AUDITOR
+  companyId   String?
+  company     Company? @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Company {
+  id          String       @id @default(cuid())
+  name        String
+  sector      String       // STEEL | ALUMINUM | CEMENT | FERTILIZER | ELECTRICITY | HYDROGEN | OTHER
+  taxId       String?
+  city        String?
+  country     String       @default("TR")
+  plan        String       @default("STARTER") // STARTER | PROFESSIONAL | ENTERPRISE
+  createdAt   DateTime     @default(now())
+  facilities  Facility[]
+  cbamReports CbamReport[]
+  users       User[]
+  apiKeys     ApiKey[]
+  importJobs  ImportJob[]
+}
+
+model Facility {
+  id              String           @id @default(cuid())
+  companyId       String
+  company         Company          @relation(fields: [companyId], references: [id])
+  name            String
+  city            String
+  description     String?
+  createdAt       DateTime         @default(now())
+  emissionRecords EmissionRecord[]
+}
+
+model EmissionRecord {
+  id             String          @id @default(cuid())
+  facilityId     String
+  facility       Facility        @relation(fields: [facilityId], references: [id])
+  year           Int
+  month          Int
+  scope1Total    Float           @default(0)
+  scope2Total    Float           @default(0)
+  embeddedTotal  Float           @default(0) // Scope 3 gömülü emisyon (hammadde)
+  productionTons Float           @default(0) // Üretim miktarı (ton)
+  productCnCode  String?         // CN/GTİP kodu (örn. 7208 sıcak haddelenmiş çelik)
+  status         String          @default("DRAFT") // DRAFT | PENDING | VERIFIED | REJECTED
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  entries        EmissionEntry[]
+}
+
+model EmissionEntry {
+  id                 String         @id @default(cuid())
+  emissionRecordId   String
+  emissionRecord     EmissionRecord @relation(fields: [emissionRecordId], references: [id], onDelete: Cascade)
+  category           String         // NATURAL_GAS | DIESEL | FUEL_OIL | LPG | COAL | ELECTRICITY | STEAM | OTHER
+  scope              String         // SCOPE_1 | SCOPE_2
+  quantity           Float
+  unit               String         // KWH | M3 | LITER | KG | TON
+  emissionFactor     Float
+  calculatedEmission Float
+  notes              String?
+  attachments        Attachment[]
+}
+
+model Attachment {
+  id              String        @id @default(cuid())
+  emissionEntryId String
+  emissionEntry   EmissionEntry @relation(fields: [emissionEntryId], references: [id], onDelete: Cascade)
+  fileName        String
+  filePath        String        // /uploads/<companyId>/<entryId>/<file>
+  fileType        String        // application/pdf | image/jpeg | image/png | ...
+  fileSize        Int           // bytes
+  uploadedAt      DateTime      @default(now())
+}
+
+model CbamReport {
+  id                     String   @id @default(cuid())
+  companyId              String
+  company                Company  @relation(fields: [companyId], references: [id])
+  year                   Int
+  quarter                Int?     // Null for ANNUAL reports (year >= 2026)
+  reportType             String   @default("QUARTERLY") // QUARTERLY | ANNUAL
+  totalEmbeddedEmissions Float
+  estimatedCbamCost      Float
+  euEtsPrice             Float
+  status                 String   @default("DRAFT") // DRAFT | SUBMITTED (legacy: FINAL)
+  verifierId             String?  // Akredite doğrulayıcı ID (CBAM yıllık beyanname için zorunlu)
+  verifierStatement      String?  // Doğrulayıcının onay beyanı / referans metni
+  createdAt              DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  subject   String
+  category  String   @default("GENERAL") // GENERAL | BUG | FEATURE | BILLING | OTHER
+  message   String
+  status    String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED
+  createdAt DateTime @default(now())
+}
+
+model EmissionFactor {
+  id       String  @id @default(cuid())
+  category String
+  fuelType String
+  unit     String
+  factor   Float
+  source   String?
+  region   String  @default("TR") // TR | EU | GLOBAL
+  year     Int
+  isActive Boolean @default(true)
+}
+
+// Entegrasyon anahtarları — ERP sistemleri CarbonIZ'e bu anahtarla POST atar.
+// Tam key yalnızca oluşturulduğu an kullanıcıya bir kez gösterilir;
+// DB'de sadece bcrypt hash + ilk 8 karakter (UI'da göstermek için prefix) saklanır.
+model ApiKey {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name       String    // Kullanıcı etiketi: "SAP Prod", "Netsis Fatura", vb.
+  prefix     String    // ck_live_ sonrası ilk 8 karakter (debug/rotation için UI)
+  keyHash    String    // bcrypt(full_key)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  createdBy  String?   // User.id (hesap izleme)
+  revokedAt  DateTime? // null → aktif
+
+  @@index([companyId, revokedAt])
+  @@index([prefix])
+}
+
+// Import süreç kayıtları — hem manuel Excel/CSV yüklemeleri hem de ERP webhook
+// çağrıları burada loglanır. Denetçi/admin ne zaman kaç satır içeri aktarıldığını
+// görebilir.
+model ImportJob {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  source       String   // MANUAL_UPLOAD | ERP_WEBHOOK
+  fileName     String?
+  totalRows    Int      @default(0)
+  importedRows Int      @default(0)
+  failedRows   Int      @default(0)
+  errors       String?  // JSON: [{ row, field, message }]
+  status       String   @default("COMPLETED") // PENDING | COMPLETED | FAILED
+  createdBy    String?  // User.id veya "erp:<apiKeyId>"
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
