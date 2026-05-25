@@ -41,13 +41,14 @@ export function SectorsCovered() {
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-medium text-emerald-400 tracking-widest uppercase mb-3">
-            Sektörler
+            CBAM Sektörleri
           </p>
           <h2 className="text-3xl font-bold sm:text-4xl lg:text-5xl">
-            Etkilenen Sektörler
+            CBAM Kapsamındaki Sektörler
           </h2>
           <p className="mt-4 text-lg text-slate-400 max-w-2xl mx-auto">
-            CBAM kapsamında olan sektörler için özel çözümler sunuyoruz.
+            AB Sınırda Karbon Düzenleme Mekanizması kapsamında olan sektörler için
+            uçtan uca çözüm.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4 stagger-children">
@@ -63,6 +64,17 @@ export function SectorsCovered() {
             </div>
           ))}
         </div>
+
+        {/* CBAM dışı sektörler için aşağıdaki HospitalityPreview bölümüne köprü */}
+        <p className="mt-10 text-center text-sm text-slate-400">
+          CBAM kapsamı dışında mısınız?{" "}
+          <a
+            href="#hospitality"
+            className="text-emerald-400 hover:text-emerald-300 underline-offset-4 hover:underline transition-colors"
+          >
+            Otelcilik, turizm ve perakende için sürdürülebilirlik modülü →
+          </a>
+        </p>
       </div>
       <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
     </section>

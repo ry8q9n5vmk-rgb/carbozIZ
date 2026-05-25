@@ -34,9 +34,9 @@ export function Hero({ isAuthed }: { isAuthed: boolean }) {
             className="animate-fade-in-up mx-auto mt-6 max-w-2xl text-lg text-slate-400/90 sm:text-xl leading-relaxed"
             style={{ animationDelay: "0.2s" }}
           >
-            Karbon emisyonlarınızı hesaplayın, AB Sınırda Karbon Düzenleme
-            Mekanizması maliyetlerinizi öngörün ve uyum sürecinizi kolayca
-            yönetin.
+            Karbon emisyonlarınızı hesaplayın, AB CBAM uyumunu yönetin ve
+            sürdürülebilirlik raporlarınızı otomatikleştirin —{" "}
+            <span className="text-slate-300">çelikten otelciliğe tek platform.</span>
           </p>
 
           <div

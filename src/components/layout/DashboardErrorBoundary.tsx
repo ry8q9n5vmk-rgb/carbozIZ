@@ -1,23 +1,33 @@
 "use client";
 
-import { Component, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 interface Props { children: ReactNode }
-interface State { hasError: boolean; message: string }
+interface State { hasError: boolean; message: string; stack: string }
 
 export class DashboardErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, message: "" };
+    this.state = { hasError: false, message: "", stack: "" };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, message: error?.message ?? "Beklenmeyen hata" };
+    return {
+      hasError: true,
+      message: error?.message ?? "Beklenmeyen hata",
+      stack: error?.stack ?? "",
+    };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    // Browser console'a tam stack ve component tree bas — debug için kritik.
+    console.error("[DashboardErrorBoundary] yakalanan hata:", error);
+    console.error("[DashboardErrorBoundary] component stack:", info.componentStack);
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, message: "" });
+    this.setState({ hasError: false, message: "", stack: "" });
   };
 
   render() {
@@ -41,6 +51,18 @@ export class DashboardErrorBoundary extends Component<Props, State> {
           <RefreshCw className="h-4 w-4" />
           Yeniden Dene
         </button>
+
+        {/* Dev: stack trace gösterimi. Production'da gizlenir. */}
+        {process.env.NODE_ENV !== "production" && this.state.stack && (
+          <details className="mt-4 w-full max-w-2xl text-left">
+            <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-300">
+              Hata detayları (geliştirici)
+            </summary>
+            <pre className="mt-2 overflow-auto rounded-lg bg-black/40 p-3 text-[10px] text-red-300 max-h-64">
+              {this.state.stack}
+            </pre>
+          </details>
+        )}
       </div>
     );
   }

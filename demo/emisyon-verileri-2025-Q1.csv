@@ -1,0 +1,24 @@
+Tarih,Tesis Adı,Kategori,Kapsam,Miktar,Birim,Emisyon Faktörü,Üretim,CN Kodu,Belge No,Not
+01.01.2025,İzmir Çelik Tesisi,NATURAL_GAS,SCOPE_1,45000,M3,2.02,1520,7208,FT-2025-0101,Ocak doğalgaz faturası
+01.01.2025,İzmir Çelik Tesisi,ELECTRICITY,SCOPE_2,318000,KWH,0.44,1520,7208,ELK-2025-001,Ocak elektrik faturası
+01.01.2025,İzmir Çelik Tesisi,COAL,SCOPE_1,82000,KG,2.42,1520,7208,KMR-2025-01,Metalürjik kömür tüketimi
+01.01.2025,İzmir Çelik Tesisi,RAW_IRON_ORE,SCOPE_3_EMBEDDED,1850,TON,0.20,1520,7208,HM-IO-2501,Demir cevheri tedariki
+01.01.2025,İzmir Çelik Tesisi,RAW_COKE,SCOPE_3_EMBEDDED,410,TON,3.20,1520,7208,HM-CK-2501,Kok kömürü tedariki
+01.02.2025,İzmir Çelik Tesisi,NATURAL_GAS,SCOPE_1,41000,M3,2.02,1380,7208,FT-2025-0201,Şubat doğalgaz faturası
+01.02.2025,İzmir Çelik Tesisi,ELECTRICITY,SCOPE_2,295000,KWH,0.44,1380,7208,ELK-2025-002,Şubat elektrik faturası
+01.02.2025,İzmir Çelik Tesisi,COAL,SCOPE_1,76000,KG,2.42,1380,7208,KMR-2025-02,Metalürjik kömür tüketimi
+01.02.2025,İzmir Çelik Tesisi,RAW_IRON_ORE,SCOPE_3_EMBEDDED,1690,TON,0.20,1380,7208,HM-IO-2502,Demir cevheri tedariki
+01.02.2025,İzmir Çelik Tesisi,RAW_COKE,SCOPE_3_EMBEDDED,375,TON,3.20,1380,7208,HM-CK-2502,Kok kömürü tedariki
+01.03.2025,İzmir Çelik Tesisi,NATURAL_GAS,SCOPE_1,48500,M3,2.02,1610,7208,FT-2025-0301,Mart doğalgaz faturası
+01.03.2025,İzmir Çelik Tesisi,ELECTRICITY,SCOPE_2,335000,KWH,0.44,1610,7208,ELK-2025-003,Mart elektrik faturası
+01.03.2025,İzmir Çelik Tesisi,COAL,SCOPE_1,88000,KG,2.42,1610,7208,KMR-2025-03,Metalürjik kömür tüketimi
+01.03.2025,İzmir Çelik Tesisi,RAW_IRON_ORE,SCOPE_3_EMBEDDED,1950,TON,0.20,1610,7208,HM-IO-2503,Demir cevheri tedariki
+01.03.2025,İzmir Çelik Tesisi,RAW_COKE,SCOPE_3_EMBEDDED,440,TON,3.20,1610,7208,HM-CK-2503,Kok kömürü tedariki
+01.01.2025,Bursa Alüminyum Tesisi,NATURAL_GAS,SCOPE_1,28000,M3,2.02,640,7601,FT-ALU-0101,Ocak doğalgaz faturası
+01.01.2025,Bursa Alüminyum Tesisi,ELECTRICITY,SCOPE_2,920000,KWH,0.44,640,7601,ELK-ALU-001,Ocak elektrik faturası (elektroliz)
+01.01.2025,Bursa Alüminyum Tesisi,RAW_ALUMINA,SCOPE_3_EMBEDDED,1250,TON,1.50,640,7601,HM-AL-2501,Alümina tedariki
+01.01.2025,Bursa Alüminyum Tesisi,RAW_ALUMINUM_INGOT,SCOPE_3_EMBEDDED,180,TON,16.50,640,7601,HM-IN-2501,Birincil alüminyum külçe alımı
+01.02.2025,Bursa Alüminyum Tesisi,NATURAL_GAS,SCOPE_1,26000,M3,2.02,590,7601,FT-ALU-0201,Şubat doğalgaz faturası
+01.02.2025,Bursa Alüminyum Tesisi,ELECTRICITY,SCOPE_2,870000,KWH,0.44,590,7601,ELK-ALU-002,Şubat elektrik faturası (elektroliz)
+01.02.2025,Bursa Alüminyum Tesisi,RAW_ALUMINA,SCOPE_3_EMBEDDED,1150,TON,1.50,590,7601,HM-AL-2502,Alümina tedariki
+01.02.2025,Bursa Alüminyum Tesisi,RAW_ALUMINUM_INGOT,SCOPE_3_EMBEDDED,165,TON,16.50,590,7601,HM-IN-2502,Birincil alüminyum külçe alımı

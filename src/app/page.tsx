@@ -5,6 +5,7 @@ import { Hero } from "@/components/landing/Hero";
 import { WhyImportant } from "@/components/landing/WhyImportant";
 import { Features } from "@/components/landing/Features";
 import { SectorsCovered } from "@/components/landing/SectorsCovered";
+import { HospitalityPreview } from "@/components/landing/HospitalityPreview";
 import { Pricing } from "@/components/landing/Pricing";
 import { TrustBar } from "@/components/landing/TrustBar";
 import { SecuritySection } from "@/components/landing/SecuritySection";
@@ -29,6 +30,7 @@ export default async function LandingPage() {
       <WhyImportant />
       <Features />
       <SectorsCovered />
+      <HospitalityPreview />
       <Pricing />
       <TrustBar />
       <SecuritySection />

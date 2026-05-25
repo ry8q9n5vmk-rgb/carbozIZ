@@ -13,7 +13,6 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ZodType } from "zod";
 import { ApiError } from "@/lib/client/api";
-import { useState } from "react";
 
 /**
  * Zod-doğrulanmış form sarmalayıcısı.
@@ -52,6 +51,12 @@ import { useState } from "react";
  * Tip notu: `TFieldValues` jeneriği Zod schema input tipiyle eşleşmeli.
  * Çağıran `<Form<MyValues> ...>` şeklinde explicit verir veya `defaultValues`
  * üzerinden TS otomatik infer eder.
+ *
+ * KRİTİK NOT — RHF v7 formState proxy'si: `methods.formState`'i SPREAD
+ * ETMEYİN. RHF v7'de formState bir proxy'dir; spread'lemek `errors`, `isDirty`
+ * vb. getter'ları boşa düşürür → `FormField`'da `errors[name]` patlar. Bu
+ * yüzden `enrichedMethods` katmanı kaldırıldı; RHF zaten async `onSubmit`'i
+ * otomatik track ederek `formState.isSubmitting`'i set ediyor.
  */
 
 interface FormProps<TFieldValues extends FieldValues> {
@@ -86,10 +91,8 @@ export function Form<TFieldValues extends FieldValues>({
     ...formProps,
   });
 
-  const [submitting, setSubmitting] = useState(false);
-
   const handleSubmit = methods.handleSubmit(async (values) => {
-    setSubmitting(true);
+    // RHF async onValid'i otomatik track eder → isSubmitting true olur.
     methods.clearErrors("root");
     try {
       await onSubmit(values);
@@ -107,22 +110,13 @@ export function Form<TFieldValues extends FieldValues>({
           message: err instanceof Error ? err.message : "Beklenmeyen hata",
         });
       }
-    } finally {
-      setSubmitting(false);
     }
   });
 
-  // Submitting durumunu RHF state'iyle birleştir; child'lar bunu okuyabilsin
-  // (örn. <FormSubmit> butonu spinner gösterir).
-  const enrichedMethods: UseFormReturn<TFieldValues> = {
-    ...methods,
-    formState: { ...methods.formState, isSubmitting: submitting },
-  };
-
   return (
-    <FormProvider {...enrichedMethods}>
+    <FormProvider {...methods}>
       <form onSubmit={handleSubmit} className={className} noValidate>
-        {typeof children === "function" ? children(enrichedMethods) : children}
+        {typeof children === "function" ? children(methods) : children}
       </form>
     </FormProvider>
   );
